@@ -3,8 +3,9 @@ export type BottleType = {
   name: string;
   country: string;
   description: string;
-  categoryId: number;
+  categories: string[];
   avgRating: number;
+  imageUrl: string;
   comments: {
     id: number;
     comment: string;

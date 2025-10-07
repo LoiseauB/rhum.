@@ -1,10 +1,30 @@
 import { BeerBottle, MagnifyingGlass, PlusCircle } from '@phosphor-icons/react';
 
+import { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 import HomeHero from '../../components/Home/HomeHero';
 import useTitle from '../../hooks/useTitle';
+import { setConfig } from '../../store/features/configSlice';
+import { useAppSelector } from '../../store/hook';
 
 const HomePage = () => {
   useTitle('Accueil');
+  const { categories } = useAppSelector(state => state.config);
+  const dispatch = useDispatch();
+  useEffect(() => {
+    if (categories.length > 0) return;
+    fetch(`${import.meta.env.VITE_API_HOST}/config`)
+      .then(response => response.json())
+      .then(data => {
+        try {
+          dispatch(setConfig(data.data));
+        } catch (error) {
+          console.error(error);
+        }
+      })
+      .catch(error => console.error('Erreur:', error));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [categories.length]);
   return (
     <>
       <HomeHero />

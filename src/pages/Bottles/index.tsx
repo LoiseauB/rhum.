@@ -8,15 +8,14 @@ import {
 
 import BottleCard from '../../components/Bottles/BottleCard';
 import SearchBar from '../../components/Bottles/SearchBar';
-import { BottleType } from '../../types/bottles';
-import { categories } from '../../config/categories';
 import useTitle from '../../hooks/useTitle';
+import { BottleType } from '../../types/bottles';
 export const SearchContext = createContext<Dispatch<SetStateAction<string>>>(
   () => {},
 );
 type CategoryContextType = {
-  category: number | null;
-  setter: Dispatch<SetStateAction<number | null>>;
+  category: string | null;
+  setter: Dispatch<SetStateAction<string | null>>;
 };
 export const CategoryContext = createContext<CategoryContextType>({
   category: null,
@@ -25,12 +24,12 @@ export const CategoryContext = createContext<CategoryContextType>({
 const Bottles = () => {
   useTitle('Les Bouteilles');
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState<number | null>(null);
+  const [category, setCategory] = useState<string | null>(null);
   const [bottles, setBottles] = useState<BottleType[]>();
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_HOST}/bottle`)
+    fetch(`${import.meta.env.VITE_API_HOST}/bottles`)
       .then(response => response.json())
-      .then(data => setBottles(data.bottles))
+      .then(data => setBottles(data.data))
       .catch(error => console.error(error));
   }, []);
   return (
@@ -45,18 +44,18 @@ const Bottles = () => {
                   .filter(({ name }) =>
                     name.toLowerCase().includes(search.toLowerCase()),
                   )
-                  .filter(
-                    ({ categoryId }) =>
-                      categoryId === (category ? category : categoryId),
+                  .filter(({ categories }) =>
+                    categories.includes(category ? category : categories[0]),
                   )
-                  .map(({ id, name, country, categoryId }) => (
+                  .map(({ id, name, country, categories, imageUrl }) => (
                     <>
                       <li key={'bottle' + id} className="my-2 px-4">
                         <BottleCard
                           index={id}
                           name={name}
                           country={country}
-                          category={categories[categoryId - 1]}
+                          category={categories.join(', ')}
+                          imageUrl={imageUrl}
                         />
                       </li>
                       {id !== bottles.length && <hr />}

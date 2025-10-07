@@ -4,11 +4,12 @@ import { useContext } from 'react';
 import { CategoryContext, SearchContext } from '../../pages/Bottles';
 
 import palmTreeUrl from '../../assets/images/tall-palmtree.png';
-import { categories } from '../../config/categories';
+import { useAppSelector } from '../../store/hook';
 import Button from '../common/Button';
 
 const SearchBar = () => {
   const setSearch = useContext(SearchContext);
+  const { categories } = useAppSelector(state => state.config);
   const { category, setter } = useContext(CategoryContext);
   return (
     <section className="relative overflow-hidden h-hero p-10 bg-secondary-50 m-no-x-main flex justify-center items-center">
@@ -30,19 +31,19 @@ const SearchBar = () => {
         <div className="flex justify-center m-t-4 gap-2">
           {!category ? (
             <>
-              {categories.map((cat, index) => (
-                <Button key={'add' + cat} onClick={() => setter(index + 1)}>
-                  {cat}
+              {categories.map(({ label }) => (
+                <Button key={'add' + label} onClick={() => setter(label)}>
+                  {label}
                 </Button>
               ))}
             </>
           ) : (
             <>
               {categories
-                .filter((_, id) => id === category - 1)
-                .map(cat => (
-                  <Button key={'del' + cat} onClick={() => setter(null)}>
-                    {cat} <X />
+                .filter(({ label }) => label === category)
+                .map(({ label }) => (
+                  <Button key={'del' + label} onClick={() => setter(null)}>
+                    {label} <X />
                   </Button>
                 ))}
             </>

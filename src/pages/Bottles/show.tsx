@@ -6,7 +6,6 @@ import Button from '../../components/common/Button';
 import LikeButton from '../../components/common/LikeButton';
 import Note from '../../components/Note';
 import { bottlesPict } from '../../config/bottlesPict';
-import { categories } from '../../config/categories';
 import useTitle from '../../hooks/useTitle';
 import { useAppSelector } from '../../store/hook';
 import { BottleType } from '../../types/bottles';
@@ -29,7 +28,7 @@ const BottleShow = () => {
   );
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_HOST}/bottle/${index}`)
+    fetch(`${import.meta.env.VITE_API_HOST}/bottles/${index}`)
       .then(response => response.json())
       .then(data => {
         setBottle(data.bottle);
@@ -150,7 +149,7 @@ const BottleShow = () => {
               Pays d&apos;origine: <strong>{bottle.country}</strong>
             </p>
             <p>
-              Catégorie: <strong>{categories[bottle.categoryId - 1]}</strong>
+              Catégories: <strong>{bottle.categories.join(', ')}</strong>
             </p>
             <p>{bottle.description}</p>
             <div className="flex w-full justify-between gap-2">
